@@ -3,7 +3,7 @@
   "name": "Tab Info Exporter",
   "version": "1.1.0",
   "default_locale": "en",
-  "description": "Export metadata of all open tabs (title, URL, dates) to CSV or JSON via clipboard or file download.",
+  "description": "Export all open tabs to Markdown, TXT, JSON, or CSV. Titles, URLs, dates, favicons — copy to clipboard or download as a file. Read-only, no network calls.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "Tab Info Exporter",
