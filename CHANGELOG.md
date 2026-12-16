@@ -1,8 +1,7 @@
 # Changelog
 
-Notable changes to Tab Info Exporter, newest first. Format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions match
-`manifest.json`. Release notes for the current release live in `RELEASE.md`.
+Notable changes to Tab Info Exporter, newest first. Versions match
+`manifest.json`; release notes for the current release live in `RELEASE.md`.
 
 ## [1.1.0] - 2026-09-14
 
