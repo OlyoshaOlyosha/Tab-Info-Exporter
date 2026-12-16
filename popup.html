@@ -29,7 +29,7 @@
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
       }
       @media (prefers-color-scheme: dark) {
-        :root {
+        :root:not([data-theme="light"]) {
           --bg: #0a0a0c;
           --fg: #f2f2f7;
           --muted: #8e8e93;
@@ -41,6 +41,20 @@
           --track: #1c1c1e;
           --shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
         }
+      }
+      /* Explicit override from the popup's theme selector; the same tokens
+         as above because CSS cannot share a media-query block. */
+      :root[data-theme="dark"] {
+        --bg: #0a0a0c;
+        --fg: #f2f2f7;
+        --muted: #8e8e93;
+        --border: #2a2a2c;
+        --accent: #0a84ff;
+        --accent-fg: #0a0a0c;
+        --link: #58a6ff;
+        --field-bg: #141416;
+        --track: #1c1c1e;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
       }
       * { box-sizing: border-box; }
       .visually-hidden {
@@ -545,6 +559,15 @@
 
       <!-- RIGHT: Controls column -->
       <div class="controls-col" id="controls" tabindex="-1">
+        <label>
+          <span id="themeLabelText"></span>
+          <select id="theme">
+            <option value="auto" id="themeAuto"></option>
+            <option value="light" id="themeLight"></option>
+            <option value="dark" id="themeDark"></option>
+          </select>
+        </label>
+
         <label>
           <span id="langLabelText"></span>
           <select id="lang"></select>

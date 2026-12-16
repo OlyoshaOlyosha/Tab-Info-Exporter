@@ -37,6 +37,10 @@
   "showDomainCounts": { "message": "Show count in domain headers" },
 
   "lang_label": { "message": "Language" },
+  "theme_label": { "message": "Theme" },
+  "theme_auto": { "message": "Auto" },
+  "theme_light": { "message": "Light" },
+  "theme_dark": { "message": "Dark" },
   "lang_en": { "message": "English" },
   "lang_es": { "message": "Español" },
   "lang_ru": { "message": "Русский" },

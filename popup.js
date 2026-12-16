@@ -40,6 +40,11 @@ const els = {
   download: document.getElementById('download'),
   lang: document.getElementById('lang'),
   langLabelText: document.getElementById('langLabelText'),
+  theme: document.getElementById('theme'),
+  themeLabelText: document.getElementById('themeLabelText'),
+  themeAuto: document.getElementById('themeAuto'),
+  themeLight: document.getElementById('themeLight'),
+  themeDark: document.getElementById('themeDark'),
   preview: document.getElementById('preview'),
   groupByDomain: document.getElementById('groupByDomain'),
   groupByDomainLabel: document.getElementById('groupByDomainLabel'),
@@ -50,12 +55,14 @@ const els = {
 };
 
 const SETTINGS_KEY = 'uiSettings';
+const THEMES = ['auto', 'light', 'dark'];
 const DEFAULT_SETTINGS = {
   format: 'md',
   sort: 'accessOld',
   fields: DEFAULT_FIELD_KEYS.slice(),
   groupByDomain: false,
   showDomainCounts: false,
+  theme: 'auto',
 };
 
 async function loadSettings() {
@@ -69,6 +76,7 @@ async function loadSettings() {
       : DEFAULT_SETTINGS.fields.slice(),
     groupByDomain: !!s.groupByDomain,
     showDomainCounts: !!s.showDomainCounts,
+    theme: THEMES.includes(s.theme) ? s.theme : DEFAULT_SETTINGS.theme,
   };
 }
 
@@ -79,8 +87,15 @@ async function saveSettings() {
     fields: getSelectedFields(),
     groupByDomain: els.groupByDomain.checked,
     showDomainCounts: els.showDomainCounts.checked,
+    theme: els.theme.value,
   };
   await browser.storage.local.set({ [SETTINGS_KEY]: settings });
+}
+
+// 'auto' means no attribute: the prefers-color-scheme media query decides.
+function applyTheme(theme) {
+  if (theme === 'auto') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
 }
 
 let tr = (k) => k;
@@ -334,6 +349,11 @@ async function renderAll() {
   els.copy.textContent = tr('copy');
   els.download.textContent = tr('download');
   els.langLabelText.textContent = tr('lang_label');
+  els.themeLabelText.textContent = tr('theme_label');
+  els.themeAuto.textContent = tr('theme_auto');
+  els.themeLight.textContent = tr('theme_light');
+  els.themeDark.textContent = tr('theme_dark');
+  els.theme.value = els.theme.value || currentSettings.theme;
   els.groupByDomainLabel.textContent = tr('groupByDomain');
   els.groupingLegend.textContent = tr('grouping_label');
   els.showDomainCountsLabel.textContent = tr('showDomainCounts');
@@ -418,6 +438,8 @@ async function init() {
   els.groupByDomain.checked = currentSettings.groupByDomain;
   els.showDomainCounts.checked = currentSettings.showDomainCounts;
   els.sort.value = currentSettings.sort;
+  els.theme.value = currentSettings.theme;
+  applyTheme(currentSettings.theme);
 
   await applyLang(uiLang);
 }
@@ -451,6 +473,10 @@ els.lang.addEventListener('change', async () => {
 });
 
 els.sort.addEventListener('change', onAnyChange);
+els.theme.addEventListener('change', () => {
+  applyTheme(els.theme.value);
+  onAnyChange();
+});
 els.groupByDomain.addEventListener('change', onAnyChange);
 els.showDomainCounts.addEventListener('change', onAnyChange);
 
