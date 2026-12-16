@@ -4,6 +4,7 @@ web-ext-artifacts/
 *.zip
 
 # AI config
+.agents/
 .opencode/
 opencode.json
 .serena
