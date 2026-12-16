@@ -14,6 +14,7 @@ import {
   cleanFavIconUrl,
   toExportRow,
   buildRowFromTab,
+  parseMdLinkLine,
 } from './lib.js';
 import {
   DEFAULT_LANG,
@@ -140,12 +141,12 @@ function renderMarkdownToPreview(md) {
       h2.textContent = line.slice(3);
       els.preview.appendChild(h2);
     } else if (line.startsWith('- [')) {
-      const m = line.match(/^- \[([^\]]*)\]\(([^)]*)\)/);
+      const m = parseMdLinkLine(line);
       if (m) {
         newBlock();
         const a = document.createElement('a');
-        a.href = m[2];
-        a.textContent = m[1] || m[2];
+        a.href = m.url;
+        a.textContent = m.title || m.url;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
         currentBlock.appendChild(a);

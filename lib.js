@@ -165,6 +165,18 @@ export function groupByDomain(rows) {
   return map;
 }
 
+// Parse a rendered Markdown list line "- [title](url)" into {title, url},
+// or null when the line is not a link. The boundary is the LAST "](" and the
+// line must end with ")": a URL may itself contain ")" (Wikipedia) and a
+// title may contain "]". Ceiling: a title containing "](" is ambiguous in
+// the format itself and is not guessed. Used by the popup preview.
+export function parseMdLinkLine(line) {
+  if (!line.startsWith('- [')) return null;
+  const close = line.lastIndexOf('](');
+  if (close < 3 || !line.endsWith(')') || close + 2 > line.length - 1) return null;
+  return { title: line.slice(3, close), url: line.slice(close + 2, -1) };
+}
+
 // Build a Markdown string. When groupByDomain is true, render grouped
 // sections (## domain headers). Each row lists every checked field:
 // title+url become a clickable link, url-only becomes a bare link,
