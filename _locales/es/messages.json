@@ -49,6 +49,8 @@
   "status_saved": { "message": "✅ Archivo guardado" },
   "status_save_failed": { "message": "❌ Error al guardar" },
 
+  "skip_to_controls": { "message": "Ir a los ajustes" },
+
   "preview_empty_fields": { "message": "(selecciona al menos un campo)" },
   "preview_empty_tabs": { "message": "(no hay pestañas)" }
 }

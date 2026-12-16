@@ -49,6 +49,8 @@
   "status_saved": { "message": "File saved ✓" },
   "status_save_failed": { "message": "❌ Save error" },
 
+  "skip_to_controls": { "message": "Skip to controls" },
+
   "preview_empty_fields": { "message": "(select at least one field)" },
   "preview_empty_tabs": { "message": "(no tabs)" }
 }

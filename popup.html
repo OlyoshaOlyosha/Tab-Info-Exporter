@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -43,6 +43,31 @@
         }
       }
       * { box-sizing: border-box; }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .skip-link {
+        position: absolute;
+        top: -40px;
+        left: var(--space-3);
+        z-index: 10;
+        padding: 6px 10px;
+        border-radius: var(--radius-sm);
+        background: var(--accent);
+        color: var(--accent-fg);
+        font-weight: 600;
+      }
+      .skip-link:focus {
+        top: var(--space-1);
+      }
       html, body {
         margin: 0;
         padding: 0;
@@ -459,10 +484,30 @@
       button:not(.primary):hover {
         background: color-mix(in srgb, var(--link) 12%, transparent);
       }
+      /* Narrow windows (the popup itself is 700px): stack the columns and
+         let the page scroll instead of clipping. */
+      @media (max-width: 640px) {
+        html, body {
+          width: 100vw;
+          max-height: none;
+          overflow: visible;
+        }
+        .app {
+          grid-template-columns: 1fr;
+        }
+        .preview-col {
+          max-height: 50vh;
+        }
+        .controls-col {
+          overflow: visible;
+        }
+      }
 
     </style>
   </head>
   <body>
+    <a class="skip-link" id="skipLink" href="#controls"></a>
+    <div id="status" class="visually-hidden" role="status" aria-live="polite"></div>
     <header class="header">
       <img class="header-icon" src="icons/icon-48.png" width="24" height="24" alt="" />
       <div class="header-text">
@@ -476,7 +521,7 @@
       <div class="preview-col">
         <div class="format-block">
           <div class="section-label" id="formatLegend"></div>
-          <div class="segmented" role="radiogroup">
+          <div class="segmented" role="radiogroup" aria-labelledby="formatLegend">
             <label class="segment">
               <input type="radio" name="format" value="md" checked />
               <span id="fmtMd"></span>
@@ -499,7 +544,7 @@
       </div>
 
       <!-- RIGHT: Controls column -->
-      <div class="controls-col">
+      <div class="controls-col" id="controls" tabindex="-1">
         <label>
           <span id="langLabelText"></span>
           <select id="lang"></select>

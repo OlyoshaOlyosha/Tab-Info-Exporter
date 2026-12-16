@@ -49,6 +49,8 @@
   "status_saved": { "message": "Файл сохранён ✓" },
   "status_save_failed": { "message": "❌ Ошибка сохранения" },
 
+  "skip_to_controls": { "message": "Перейти к настройкам" },
+
   "preview_empty_fields": { "message": "(выберите хотя бы одно поле)" },
   "preview_empty_tabs": { "message": "(нет вкладок)" }
 }

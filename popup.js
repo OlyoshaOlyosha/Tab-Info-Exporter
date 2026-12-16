@@ -24,6 +24,8 @@ import {
 } from './i18n.js';
 
 const els = {
+  skipLink: document.getElementById('skipLink'),
+  status: document.getElementById('status'),
   count: document.getElementById('count'),
   sort: document.getElementById('sort'),
   sortLabelText: document.getElementById('sortLabelText'),
@@ -92,6 +94,7 @@ let currentSettings = { ...DEFAULT_SETTINGS };
 // then revert to the original label after `ms` milliseconds.
 function flashButton(btn, text, revertText, ms = 1500) {
   btn.textContent = text;
+  els.status.textContent = text;
   clearTimeout(btn._flashTimer);
   btn._flashTimer = setTimeout(() => { btn.textContent = revertText; }, ms);
 }
@@ -276,6 +279,11 @@ function renderPreview() {
 // Uses requestAnimationFrame so layout is settled after replaceChildren().
 function syncPreviewHeight() {
   requestAnimationFrame(() => {
+    // Narrow layout stacks the columns; the controls no longer cap the preview.
+    if (window.matchMedia('(max-width: 640px)').matches) {
+      els.preview.style.maxHeight = '';
+      return;
+    }
     const last = document.querySelector('.controls-col > fieldset:last-of-type');
     if (!last) return;
     const top = els.preview.getBoundingClientRect().top;
@@ -314,6 +322,7 @@ async function downloadFile() {
 // (Re)build all visible strings and dynamic controls. Safe to call on init
 // and whenever the language changes.
 async function renderAll() {
+  els.skipLink.textContent = tr('skip_to_controls');
   els.count.textContent = tr('count_prefix') + rowCount;
   els.sortLabelText.textContent = tr('sort_label');
   els.fieldsLegend.textContent = tr('fields_label');
@@ -383,6 +392,7 @@ async function onAnyChange() {
 
 async function applyLang(lang) {
   currentLang = lang;
+  document.documentElement.lang = lang;
   const M = await loadMessages(lang);
   tr = (k) => t(M, k);
   await renderAll();
@@ -396,28 +406,20 @@ async function init() {
   currentSettings = await loadSettings();
   currentFormat = currentSettings.format;
 
-  await applyLang(uiLang);
-
   const storedFs = await browser.storage.local.get('firstSeen');
   const firstSeen = storedFs.firstSeen || {};
   const tabs = await browser.tabs.query({});
   rows = tabs.map((t) => buildRowFromTab(t, firstSeen));
   rowCount = rows.length;
 
-  // Restore format radio
+  // Restore the controls before the first render: applyLang renders once.
   const formatRadio = document.querySelector(`input[name="format"][value="${currentFormat}"]`);
   if (formatRadio) formatRadio.checked = true;
-
-  // Restore groupByDomain
   els.groupByDomain.checked = currentSettings.groupByDomain;
   els.showDomainCounts.checked = currentSettings.showDomainCounts;
-
-  // Restore sort (renderAll will use currentSettings.sort)
   els.sort.value = currentSettings.sort;
 
-  updateDomainCountVisibility();
-  await renderAll();
-  renderPreview();
+  await applyLang(uiLang);
 }
 
 els.preview.addEventListener('click', async (e) => {
