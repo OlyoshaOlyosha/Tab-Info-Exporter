@@ -156,6 +156,19 @@ UI strings live in `_locales/<code>/messages.json`. To add a language:
 English is the default and fallback: missing or malformed locale files fall back
 to English; missing keys render as the key itself.
 
+## Development
+
+No build step: the browser loads the source files directly (see Install / try
+it). Before a change:
+
+```bash
+node --test          # unit tests for lib.js
+npx web-ext lint     # manifest and source validation, zero errors expected
+```
+
+Module layout, the known ceiling and the permissions are in
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 Released under the MIT License. See the [LICENSE](LICENSE) file.

@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in Tab Info Exporter does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The extension reads `tabs.Tab` fields that differ between Firefox
+        releases, so the Firefox version and OS matter.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: The actual behavior, with any error message.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the popup
+        2. Choose ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: firefox
+    attributes:
+      label: Firefox version
+      placeholder: "e.g. 128.2"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "e.g. Windows 11, macOS 15, Ubuntu 24.04"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How is the extension installed
+      options:
+        - From addons.mozilla.org
+        - Temporary add-on (about:debugging)
+        - Built from source
+    validations:
+      required: true
