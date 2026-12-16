@@ -153,8 +153,9 @@ export function domainOf(url) {
   }
 }
 
-// Return a Map<string, Row[]> with domains sorted alphabetically.
-// Insertion order within each domain is preserved (row order).
+// Return a Map<string, Row[]> in order of each domain's first appearance in
+// the input rows (already sorted by the caller). Row order within a domain is
+// preserved.
 export function groupByDomain(rows) {
   const map = new Map();
   for (const row of rows) {
