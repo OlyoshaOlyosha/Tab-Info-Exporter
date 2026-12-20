@@ -10,9 +10,9 @@
         --fg: #1c1c1e;
         --muted: #5c5c61;
         --border: #d8d8dc;
-        --accent: #0060df;
+        --accent: #4467a8;
         --accent-fg: #ffffff;
-        --link: #0060df;
+        --link: #35599e;
         --field-bg: #ffffff;
         --track: #e8e8ed;
         --radius: 10px;
@@ -21,7 +21,7 @@
         --space-2: 8px;
         --space-3: 12px;
         --gap: 10px;
-        --btn-h: 36px;
+        --btn-h: 40px;
         --font-size: 13px;
         --font-mono: 12px;
         --popup-w: 700px;
@@ -140,7 +140,7 @@
         background: var(--field-bg);
         color: var(--fg);
         font: inherit;
-        margin-bottom: var(--space-2);
+        margin-bottom: 6px;
       }
       select:focus-visible {
         outline: 2px solid var(--accent);
@@ -157,9 +157,9 @@
       fieldset {
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        padding: var(--space-2) var(--space-3);
+        padding: 6px 10px;
         background: var(--field-bg);
-        margin-bottom: var(--space-2);
+        margin-bottom: 6px;
         box-shadow: var(--shadow);
       }
       legend {
@@ -179,7 +179,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 5px 4px;
+        padding: 4px 4px;
         border-radius: 6px;
         cursor: pointer;
         transition: background 0.15s ease;
@@ -208,16 +208,15 @@
         background: var(--accent);
         border-color: var(--accent);
       }
+      /* Masked SVG check: exactly centered at any box size, unlike a
+         rotated border trick. */
       .field input[type="checkbox"]:checked::after {
         content: '';
         position: absolute;
-        left: 4px;
-        top: 1px;
-        width: 5px;
-        height: 9px;
-        border: solid var(--accent-fg);
-        border-width: 0 2px 2px 0;
-        transform: rotate(45deg);
+        inset: 0;
+        background: var(--accent-fg);
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 6 9 17l-5-5' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 6 9 17l-5-5' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px no-repeat;
       }
       .field input[type="checkbox"]:focus-visible {
         outline: 2px solid var(--accent);
@@ -290,9 +289,9 @@
         color: var(--fg);
       }
       .segment input:checked + span {
-        background: var(--accent);
-        color: var(--accent-fg);
-        box-shadow: 0 1px 3px rgba(10, 132, 255, 0.35);
+        background: color-mix(in srgb, var(--accent) 16%, var(--field-bg));
+        color: var(--link);
+        box-shadow: none;
       }
       .segment input:focus-visible + span {
         outline: 2px solid var(--accent);
@@ -319,6 +318,13 @@
         min-height: 0;
         overflow-y: auto;
         overflow-x: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: var(--muted) transparent;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-2);
       }
       .controls-col > label > span:first-child {
         display: block;
@@ -434,8 +440,8 @@
       .actions-bar {
         grid-column: 1 / -1;
         display: flex;
-        gap: var(--space-2);
-        margin-top: var(--space-1);
+        gap: var(--space-3);
+        margin-top: var(--space-2);
       }
       button {
         flex: 1;
@@ -498,6 +504,14 @@
       button:not(.primary):hover {
         background: color-mix(in srgb, var(--link) 12%, transparent);
       }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
       /* Narrow windows: stack the columns and let the page scroll instead
          of clipping. Never size the document from the viewport here: the
          extension popup is sized to its content, and a viewport-based
@@ -512,6 +526,9 @@
         }
         .preview-col {
           max-height: 50vh;
+        }
+        .pair {
+          grid-template-columns: 1fr;
         }
         .controls-col {
           overflow: visible;
@@ -560,19 +577,21 @@
 
       <!-- RIGHT: Controls column -->
       <div class="controls-col" id="controls" tabindex="-1">
-        <label>
-          <span id="themeLabelText"></span>
-          <select id="theme">
-            <option value="auto" id="themeAuto"></option>
-            <option value="light" id="themeLight"></option>
-            <option value="dark" id="themeDark"></option>
-          </select>
-        </label>
+        <div class="pair">
+          <label>
+            <span id="themeLabelText"></span>
+            <select id="theme">
+              <option value="auto" id="themeAuto"></option>
+              <option value="light" id="themeLight"></option>
+              <option value="dark" id="themeDark"></option>
+            </select>
+          </label>
 
-        <label>
-          <span id="langLabelText"></span>
-          <select id="lang"></select>
-        </label>
+          <label>
+            <span id="langLabelText"></span>
+            <select id="lang"></select>
+          </label>
+        </div>
 
         <label>
           <span id="sortLabelText"></span>
