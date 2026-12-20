@@ -34,7 +34,7 @@
           --fg: #f2f2f7;
           --muted: #8e8e93;
           --border: #2a2a2c;
-          --accent: #0a84ff;
+          --accent: #4a7fd4;
           --accent-fg: #0a0a0c;
           --link: #58a6ff;
           --field-bg: #141416;
@@ -49,7 +49,7 @@
         --fg: #f2f2f7;
         --muted: #8e8e93;
         --border: #2a2a2c;
-        --accent: #0a84ff;
+        --accent: #4a7fd4;
         --accent-fg: #0a0a0c;
         --link: #58a6ff;
         --field-bg: #141416;
@@ -117,6 +117,49 @@
         display: flex;
         flex-direction: column;
         gap: 1px;
+      }
+      .icon-btn {
+        margin-left: auto;
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--field-bg);
+        color: var(--muted);
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease;
+      }
+      .icon-btn:hover {
+        color: var(--fg);
+        border-color: var(--muted);
+      }
+      .icon-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .icon-btn::before {
+        content: '';
+        width: 16px;
+        height: 16px;
+        background: currentColor;
+        -webkit-mask: center / contain no-repeat;
+        mask: center / contain no-repeat;
+      }
+      #theme[data-mode="auto"]::before {
+        -webkit-mask-image: url('icons/theme-auto.svg');
+        mask-image: url('icons/theme-auto.svg');
+      }
+      #theme[data-mode="light"]::before {
+        -webkit-mask-image: url('icons/theme-light.svg');
+        mask-image: url('icons/theme-light.svg');
+      }
+      #theme[data-mode="dark"]::before {
+        -webkit-mask-image: url('icons/theme-dark.svg');
+        mask-image: url('icons/theme-dark.svg');
       }
       h1 {
         font-size: 16px;
@@ -321,11 +364,6 @@
         scrollbar-width: thin;
         scrollbar-color: var(--muted) transparent;
       }
-      .pair {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: var(--space-2);
-      }
       .controls-col > label > span:first-child {
         display: block;
         font-size: 12px;
@@ -527,9 +565,6 @@
         .preview-col {
           max-height: 50vh;
         }
-        .pair {
-          grid-template-columns: 1fr;
-        }
         .controls-col {
           overflow: visible;
         }
@@ -546,6 +581,7 @@
         <h1>Tab Info Exporter</h1>
         <div id="count"></div>
       </div>
+      <button type="button" id="theme" class="icon-btn" data-mode="auto"></button>
     </header>
 
      <div class="app">
@@ -577,21 +613,10 @@
 
       <!-- RIGHT: Controls column -->
       <div class="controls-col" id="controls" tabindex="-1">
-        <div class="pair">
-          <label>
-            <span id="themeLabelText"></span>
-            <select id="theme">
-              <option value="auto" id="themeAuto"></option>
-              <option value="light" id="themeLight"></option>
-              <option value="dark" id="themeDark"></option>
-            </select>
-          </label>
-
-          <label>
-            <span id="langLabelText"></span>
-            <select id="lang"></select>
-          </label>
-        </div>
+        <label>
+          <span id="langLabelText"></span>
+          <select id="lang"></select>
+        </label>
 
         <label>
           <span id="sortLabelText"></span>

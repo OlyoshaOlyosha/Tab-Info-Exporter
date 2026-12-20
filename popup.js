@@ -41,10 +41,6 @@ const els = {
   lang: document.getElementById('lang'),
   langLabelText: document.getElementById('langLabelText'),
   theme: document.getElementById('theme'),
-  themeLabelText: document.getElementById('themeLabelText'),
-  themeAuto: document.getElementById('themeAuto'),
-  themeLight: document.getElementById('themeLight'),
-  themeDark: document.getElementById('themeDark'),
   preview: document.getElementById('preview'),
   groupByDomain: document.getElementById('groupByDomain'),
   groupByDomainLabel: document.getElementById('groupByDomainLabel'),
@@ -87,7 +83,7 @@ async function saveSettings() {
     fields: getSelectedFields(),
     groupByDomain: els.groupByDomain.checked,
     showDomainCounts: els.showDomainCounts.checked,
-    theme: els.theme.value,
+    theme: els.theme.dataset.mode || DEFAULT_SETTINGS.theme,
   };
   await browser.storage.local.set({ [SETTINGS_KEY]: settings });
 }
@@ -96,6 +92,13 @@ async function saveSettings() {
 function applyTheme(theme) {
   if (theme === 'auto') delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = theme;
+}
+
+function updateThemeLabel() {
+  const mode = els.theme.dataset.mode || 'auto';
+  const text = tr('theme_label') + ': ' + tr('theme_' + mode);
+  els.theme.title = text;
+  els.theme.setAttribute('aria-label', text);
 }
 
 let tr = (k) => k;
@@ -349,11 +352,7 @@ async function renderAll() {
   els.copy.textContent = tr('copy');
   els.download.textContent = tr('download');
   els.langLabelText.textContent = tr('lang_label');
-  els.themeLabelText.textContent = tr('theme_label');
-  els.themeAuto.textContent = tr('theme_auto');
-  els.themeLight.textContent = tr('theme_light');
-  els.themeDark.textContent = tr('theme_dark');
-  els.theme.value = els.theme.value || currentSettings.theme;
+  updateThemeLabel();
   els.groupByDomainLabel.textContent = tr('groupByDomain');
   els.groupingLegend.textContent = tr('grouping_label');
   els.showDomainCountsLabel.textContent = tr('showDomainCounts');
@@ -438,7 +437,7 @@ async function init() {
   els.groupByDomain.checked = currentSettings.groupByDomain;
   els.showDomainCounts.checked = currentSettings.showDomainCounts;
   els.sort.value = currentSettings.sort;
-  els.theme.value = currentSettings.theme;
+  els.theme.dataset.mode = currentSettings.theme;
   applyTheme(currentSettings.theme);
 
   await applyLang(uiLang);
@@ -473,8 +472,12 @@ els.lang.addEventListener('change', async () => {
 });
 
 els.sort.addEventListener('change', onAnyChange);
-els.theme.addEventListener('change', () => {
-  applyTheme(els.theme.value);
+els.theme.addEventListener('click', () => {
+  const mode = els.theme.dataset.mode || 'auto';
+  const next = THEMES[(THEMES.indexOf(mode) + 1) % THEMES.length];
+  els.theme.dataset.mode = next;
+  applyTheme(next);
+  updateThemeLabel();
   onAnyChange();
 });
 els.groupByDomain.addEventListener('change', onAnyChange);
