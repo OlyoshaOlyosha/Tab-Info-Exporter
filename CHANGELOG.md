@@ -18,6 +18,8 @@ Notable changes to Tab Info Exporter, newest first. Versions match
 
 ### Changed
 
+- Grouping by domain and domain counts are enabled by default, and the
+  popup fills its height with the actions bar at the bottom.
 - Popup palette reworked for WCAG AA contrast in both themes, with a calmer
   accent and a matching accent in dark mode; checkbox checks are centered.
 - The preview scrollbar is full width with native arrows, and the
@@ -26,6 +28,8 @@ Notable changes to Tab Info Exporter, newest first. Versions match
 
 ### Fixed
 
+- Settings are saved before the popup closes, so a quick close no longer
+  loses the last change.
 - The real toolbar popup could collapse to a scrollbar-wide sliver: a
   viewport-based width deadlocked the popup's content sizing.
 - Markdown preview links were cut at the first `)` in the URL.
