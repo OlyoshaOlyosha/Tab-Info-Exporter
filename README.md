@@ -1,8 +1,19 @@
 # Tab Info Exporter
 
+[![Firefox](https://img.shields.io/badge/Firefox-109%2B-d9480f.svg?logo=firefox&logoColor=white)](#requirements)
+[![AMO version](https://img.shields.io/amo/v/tab-info-exporter?logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/tab-info-exporter/)
+[![AMO users](https://img.shields.io/amo/users/tab-info-exporter)](https://addons.mozilla.org/addon/tab-info-exporter/)
+[![Release](https://img.shields.io/github/v/release/OlyoshaOlyosha/Tab-Info-Exporter?logo=github&logoColor=white)](https://github.com/OlyoshaOlyosha/Tab-Info-Exporter/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A read-only Firefox extension that exports the metadata of all open tabs to
 CSV, JSON, plain text, or Markdown — either copied to the clipboard or saved as
 a file. It never modifies, moves, or closes tabs.
+
+![The Tab Info Exporter popup](img/popup.png)
+
+Install from [Mozilla Add-ons](https://addons.mozilla.org/addon/tab-info-exporter/)
+or load it locally (see Install / try it).
 
 ## Features
 
@@ -72,7 +83,8 @@ cells (CSV), `null` (JSON), or empty text (TXT/MD). CSV follows RFC 4180
 
 ## Exported fields
 
-All 12 fields are listed below. Those marked **Default** are enabled on first open.
+<details>
+<summary>All 12 fields (the four marked Default are enabled on first open)</summary>
 
 | Field              | Default |
 | ------------------ | ------- |
@@ -89,9 +101,12 @@ All 12 fields are listed below. Those marked **Default** are enabled on first op
 | Discarded          |         |
 | Favicon            |         |
 
+</details>
+
 ## Sort options
 
-Listed in the order they appear in the popup:
+<details>
+<summary>All 9 modes, in popup order</summary>
 
 | Mode                          |
 | ----------------------------- |
@@ -104,6 +119,8 @@ Listed in the order they appear in the popup:
 | Date opened: newest first     |
 | Date opened: oldest first     |
 | Browser order                 |
+
+</details>
 
 For date-based sorts, tabs without a known date always sink to the bottom
 regardless of direction. "Browser order" sorts by window, then by position
@@ -135,15 +152,6 @@ This matches comparable extensions; the extension does not invent a creation dat
 **Date visited** maps directly to Firefox's `tabs.Tab.lastAccessed`, which is
 maintained by the browser itself.
 
-## Icons
-
-- `icons/icon-48.png`
-- `icons/icon-96.png`
-- `icons/icon-128.png`
-
-Replace them with your own artwork (same filenames and sizes) to customize the
-toolbar and extension icon.
-
 ## Localization (for contributors)
 
 UI strings live in `_locales/<code>/messages.json`. To add a language:
@@ -155,6 +163,26 @@ UI strings live in `_locales/<code>/messages.json`. To add a language:
 
 English is the default and fallback: missing or malformed locale files fall back
 to English; missing keys render as the key itself.
+
+## FAQ
+
+### Does it work in Chrome or other Chromium browsers?
+Not directly. The extension is built for Firefox's Manifest V3 model (an
+event-page background script and the `browser.*` API), so it is Firefox-only.
+
+### Why does "Date opened" differ from when I actually opened the tab?
+Firefox exposes no tab creation timestamp. The extension records the first
+moment it saw each tab, so tabs restored after a restart show the restart
+moment. See Known limitation.
+
+### Where are my settings stored?
+In the extension's local storage (`storage.local`): the UI settings (language,
+theme, format, sort, fields, grouping) and the per-tab first-seen dates. Nothing
+leaves your machine.
+
+### Does it collect or send any data?
+No. There are no network calls and no analytics; the only permissions are the
+ones listed under Data & privacy.
 
 ## Development
 
@@ -172,11 +200,3 @@ Module layout, the known ceiling and the permissions are in
 ## License
 
 Released under the MIT License. See the [LICENSE](LICENSE) file.
-
-## Source & feedback
-
-- Issues: https://github.com/OlyoshaOlyosha/Tab-Info-Exporter/issues
-- Repository: https://github.com/OlyoshaOlyosha/Tab-Info-Exporter
-
-Published on Mozilla Add-ons (AMO):
-https://addons.mozilla.org/addon/tab-info-exporter/
