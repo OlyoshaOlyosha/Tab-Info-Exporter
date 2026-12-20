@@ -56,8 +56,8 @@ const DEFAULT_SETTINGS = {
   format: 'md',
   sort: 'accessOld',
   fields: DEFAULT_FIELD_KEYS.slice(),
-  groupByDomain: false,
-  showDomainCounts: false,
+  groupByDomain: true,
+  showDomainCounts: true,
   theme: 'auto',
 };
 
