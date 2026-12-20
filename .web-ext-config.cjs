@@ -9,6 +9,8 @@ module.exports = {
     'tests/**',
     'scripts',
     'scripts/**',
+    'img',
+    'img/**',
     'AGENTS.md',
     'opencode.json',
     'README.md',
