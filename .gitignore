@@ -1,5 +1,5 @@
 node_modules/
-web-ext-artifacts/
+releases/
 .web-extension-id/
 *.zip
 __pycache__/

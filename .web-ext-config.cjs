@@ -3,6 +3,7 @@
 // everything that is not shipped at runtime. Only the files the extension
 // loads at runtime belong in the archive (manifest, js, html, _locales, icons).
 module.exports = {
+  artifactsDir: 'releases',
   ignoreFiles: [
     'tests',
     'tests/**',
