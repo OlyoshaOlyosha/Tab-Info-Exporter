@@ -94,6 +94,28 @@ function applyTheme(theme) {
   else document.documentElement.dataset.theme = theme;
 }
 
+function resolvedTheme(mode) {
+  if (mode !== 'auto') return mode;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark' : 'light';
+}
+
+// Switch the theme without animating every element: color transitions are
+// meant for hover/checked states, not for a whole-popup repaint.
+function switchTheme(next) {
+  const before = resolvedTheme(els.theme.dataset.mode || 'auto');
+  els.theme.dataset.mode = next;
+  const changed = resolvedTheme(next) !== before;
+  if (changed) document.documentElement.classList.add('no-transitions');
+  applyTheme(next);
+  if (changed) {
+    requestAnimationFrame(() => requestAnimationFrame(() =>
+      document.documentElement.classList.remove('no-transitions')));
+  }
+  updateThemeLabel();
+  saveSettings();
+}
+
 function updateThemeLabel() {
   const mode = els.theme.dataset.mode || 'auto';
   const text = tr('theme_label') + ': ' + tr('theme_' + mode);
@@ -474,11 +496,7 @@ els.lang.addEventListener('change', async () => {
 els.sort.addEventListener('change', onAnyChange);
 els.theme.addEventListener('click', () => {
   const mode = els.theme.dataset.mode || 'auto';
-  const next = THEMES[(THEMES.indexOf(mode) + 1) % THEMES.length];
-  els.theme.dataset.mode = next;
-  applyTheme(next);
-  updateThemeLabel();
-  onAnyChange();
+  switchTheme(THEMES[(THEMES.indexOf(mode) + 1) % THEMES.length]);
 });
 els.groupByDomain.addEventListener('change', onAnyChange);
 els.showDomainCounts.addEventListener('change', onAnyChange);

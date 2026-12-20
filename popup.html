@@ -553,6 +553,12 @@
         }
       }
 
+      /* Applied for one frame while the theme flips, so colors repaint at
+         once instead of each element easing to the new palette. */
+      .no-transitions *, .no-transitions *::before, .no-transitions *::after {
+        transition: none !important;
+      }
+
       /* Narrow windows: stack the columns and let the page scroll instead
          of clipping. Never size the document from the viewport here: the
          extension popup is sized to its content, and a viewport-based
