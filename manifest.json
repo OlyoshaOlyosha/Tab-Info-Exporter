@@ -19,8 +19,7 @@
     "128": "icons/icon-128.png"
   },
   "background": {
-    "scripts": ["background.js"],
-    "persistent": false
+    "scripts": ["background.js"]
   },
   "browser_specific_settings": {
     "gecko": {
