@@ -498,11 +498,12 @@
       button:not(.primary):hover {
         background: color-mix(in srgb, var(--link) 12%, transparent);
       }
-      /* Narrow windows (the popup itself is 700px): stack the columns and
-         let the page scroll instead of clipping. */
+      /* Narrow windows: stack the columns and let the page scroll instead
+         of clipping. Never size the document from the viewport here: the
+         extension popup is sized to its content, and a viewport-based
+         width (100vw) deadlocks it at a few pixels wide. */
       @media (max-width: 640px) {
         html, body {
-          width: 100vw;
           max-height: none;
           overflow: visible;
         }
