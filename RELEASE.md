@@ -8,11 +8,10 @@ it into `CHANGELOG.md` (already prepared there) when the version is tagged.
 - New theme button in the header: Auto, Light or Dark. Auto follows your system theme, and your choice is remembered.
 - Accessibility improvements: proper labels for the format and field groups, copy/download results are announced to screen readers, a skip link jumps to the controls, and the popup respects the "reduce motion" setting.
 - Narrow windows now stack the popup into one column instead of clipping it.
+- Grouping by domain and domain counts are now on by default.
 - Fixed: the popup could open as a thin sliver showing only a scrollbar.
 - Fixed: Markdown preview links containing ")" in the URL were cut short.
 - Fixed: tab tracking could keep stale entries after a browser restart or lose updates when several tabs changed at once.
-
-Permissions are unchanged (tabs, storage, downloads, clipboardWrite); no host permissions, no network access.
 
 ## What's New
 
