@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,11 +8,11 @@
       :root {
         --bg: #f4f5f7;
         --fg: #1c1c1e;
-        --muted: #6b6b70;
+        --muted: #5c5c61;
         --border: #d8d8dc;
-        --accent: #0a84ff;
+        --accent: #4467a8;
         --accent-fg: #ffffff;
-        --link: #0a84ff;
+        --link: #35599e;
         --field-bg: #ffffff;
         --track: #e8e8ed;
         --radius: 10px;
@@ -21,7 +21,7 @@
         --space-2: 8px;
         --space-3: 12px;
         --gap: 10px;
-        --btn-h: 36px;
+        --btn-h: 40px;
         --font-size: 13px;
         --font-mono: 12px;
         --popup-w: 700px;
@@ -29,20 +29,59 @@
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
       }
       @media (prefers-color-scheme: dark) {
-        :root {
+        :root:not([data-theme="light"]) {
           --bg: #0a0a0c;
           --fg: #f2f2f7;
           --muted: #8e8e93;
           --border: #2a2a2c;
-          --accent: #0a84ff;
-          --accent-fg: #ffffff;
+          --accent: #4a7fd4;
+          --accent-fg: #0a0a0c;
           --link: #58a6ff;
           --field-bg: #141416;
           --track: #1c1c1e;
           --shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
         }
       }
+      /* Explicit override from the popup's theme selector; the same tokens
+         as above because CSS cannot share a media-query block. */
+      :root[data-theme="dark"] {
+        --bg: #0a0a0c;
+        --fg: #f2f2f7;
+        --muted: #8e8e93;
+        --border: #2a2a2c;
+        --accent: #4a7fd4;
+        --accent-fg: #0a0a0c;
+        --link: #58a6ff;
+        --field-bg: #141416;
+        --track: #1c1c1e;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+      }
       * { box-sizing: border-box; }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .skip-link {
+        position: absolute;
+        top: -40px;
+        left: var(--space-3);
+        z-index: 10;
+        padding: 6px 10px;
+        border-radius: var(--radius-sm);
+        background: var(--accent);
+        color: var(--accent-fg);
+        font-weight: 600;
+      }
+      .skip-link:focus {
+        top: var(--space-1);
+      }
       html, body {
         margin: 0;
         padding: 0;
@@ -58,6 +97,7 @@
         padding: var(--space-3);
         display: flex;
         flex-direction: column;
+        min-height: 100vh;
       }
       .header {
         display: flex;
@@ -78,6 +118,52 @@
         display: flex;
         flex-direction: column;
         gap: 1px;
+      }
+      .icon-btn {
+        margin-left: auto;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 auto;
+        min-height: 0;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--field-bg);
+        color: var(--muted);
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease;
+      }
+      .icon-btn:hover {
+        color: var(--fg);
+        border-color: var(--muted);
+      }
+      .icon-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .icon-btn::before {
+        content: '';
+        width: 16px;
+        height: 16px;
+        background: currentColor;
+        -webkit-mask: center / contain no-repeat;
+        mask: center / contain no-repeat;
+      }
+      #theme[data-mode="auto"]::before {
+        -webkit-mask-image: url('icons/theme-auto.svg');
+        mask-image: url('icons/theme-auto.svg');
+      }
+      #theme[data-mode="light"]::before {
+        -webkit-mask-image: url('icons/theme-light.svg');
+        mask-image: url('icons/theme-light.svg');
+      }
+      #theme[data-mode="dark"]::before {
+        -webkit-mask-image: url('icons/theme-dark.svg');
+        mask-image: url('icons/theme-dark.svg');
       }
       h1 {
         font-size: 16px;
@@ -101,7 +187,7 @@
         background: var(--field-bg);
         color: var(--fg);
         font: inherit;
-        margin-bottom: var(--space-2);
+        margin-bottom: 6px;
       }
       select:focus-visible {
         outline: 2px solid var(--accent);
@@ -118,9 +204,9 @@
       fieldset {
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        padding: var(--space-2) var(--space-3);
+        padding: 6px 10px;
         background: var(--field-bg);
-        margin-bottom: var(--space-2);
+        margin-bottom: 6px;
         box-shadow: var(--shadow);
       }
       legend {
@@ -140,7 +226,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 5px 4px;
+        padding: 4px 4px;
         border-radius: 6px;
         cursor: pointer;
         transition: background 0.15s ease;
@@ -169,16 +255,15 @@
         background: var(--accent);
         border-color: var(--accent);
       }
+      /* Masked SVG check: exactly centered at any box size, unlike a
+         rotated border trick. */
       .field input[type="checkbox"]:checked::after {
         content: '';
         position: absolute;
-        left: 4px;
-        top: 1px;
-        width: 5px;
-        height: 9px;
-        border: solid var(--accent-fg);
-        border-width: 0 2px 2px 0;
-        transform: rotate(45deg);
+        inset: 0;
+        background: var(--accent-fg);
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 6 9 17l-5-5' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 6 9 17l-5-5' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px no-repeat;
       }
       .field input[type="checkbox"]:focus-visible {
         outline: 2px solid var(--accent);
@@ -251,9 +336,9 @@
         color: var(--fg);
       }
       .segment input:checked + span {
-        background: var(--accent);
-        color: var(--accent-fg);
-        box-shadow: 0 1px 3px rgba(10, 132, 255, 0.35);
+        background: color-mix(in srgb, var(--accent) 16%, var(--field-bg));
+        color: var(--link);
+        box-shadow: none;
       }
       .segment input:focus-visible + span {
         outline: 2px solid var(--accent);
@@ -262,8 +347,9 @@
       .app {
         display: grid;
         grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-        grid-template-rows: auto auto auto;
+        grid-template-rows: minmax(0, 1fr) auto;
         gap: var(--gap);
+        flex: 1;
         min-height: 0;
         overflow: hidden;
       }
@@ -280,6 +366,8 @@
         min-height: 0;
         overflow-y: auto;
         overflow-x: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: var(--muted) transparent;
       }
       .controls-col > label > span:first-child {
         display: block;
@@ -302,7 +390,7 @@
         font-size: var(--font-size);
         word-break: break-word;
         box-shadow: var(--shadow);
-        scrollbar-width: thin;
+        scrollbar-width: auto;
         scrollbar-color: var(--muted) transparent;
       }
       #preview.plain {
@@ -395,8 +483,8 @@
       .actions-bar {
         grid-column: 1 / -1;
         display: flex;
-        gap: var(--space-2);
-        margin-top: var(--space-1);
+        gap: var(--space-3);
+        margin-top: var(--space-2);
       }
       button {
         flex: 1;
@@ -459,16 +547,52 @@
       button:not(.primary):hover {
         background: color-mix(in srgb, var(--link) 12%, transparent);
       }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      /* Applied for one frame while the theme flips, so colors repaint at
+         once instead of each element easing to the new palette. */
+      .no-transitions *, .no-transitions *::before, .no-transitions *::after {
+        transition: none !important;
+      }
+
+      /* Narrow windows: stack the columns and let the page scroll instead
+         of clipping. Never size the document from the viewport here: the
+         extension popup is sized to its content, and a viewport-based
+         width (100vw) deadlocks it at a few pixels wide. */
+      @media (max-width: 640px) {
+        html, body {
+          max-height: none;
+          overflow: visible;
+        }
+        .app {
+          grid-template-columns: 1fr;
+        }
+        .preview-col {
+          max-height: 50vh;
+        }
+        .controls-col {
+          overflow: visible;
+        }
+      }
 
     </style>
   </head>
   <body>
+    <a class="skip-link" id="skipLink" href="#controls"></a>
+    <div id="status" class="visually-hidden" role="status" aria-live="polite"></div>
     <header class="header">
       <img class="header-icon" src="icons/icon-48.png" width="24" height="24" alt="" />
       <div class="header-text">
         <h1>Tab Info Exporter</h1>
         <div id="count"></div>
       </div>
+      <button type="button" id="theme" class="icon-btn" data-mode="auto"></button>
     </header>
 
      <div class="app">
@@ -476,7 +600,7 @@
       <div class="preview-col">
         <div class="format-block">
           <div class="section-label" id="formatLegend"></div>
-          <div class="segmented" role="radiogroup">
+          <div class="segmented" role="radiogroup" aria-labelledby="formatLegend">
             <label class="segment">
               <input type="radio" name="format" value="md" checked />
               <span id="fmtMd"></span>
@@ -499,7 +623,7 @@
       </div>
 
       <!-- RIGHT: Controls column -->
-      <div class="controls-col">
+      <div class="controls-col" id="controls" tabindex="-1">
         <label>
           <span id="langLabelText"></span>
           <select id="lang"></select>

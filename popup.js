@@ -14,6 +14,7 @@ import {
   cleanFavIconUrl,
   toExportRow,
   buildRowFromTab,
+  parseMdLinkLine,
 } from './lib.js';
 import {
   DEFAULT_LANG,
@@ -23,6 +24,8 @@ import {
 } from './i18n.js';
 
 const els = {
+  skipLink: document.getElementById('skipLink'),
+  status: document.getElementById('status'),
   count: document.getElementById('count'),
   sort: document.getElementById('sort'),
   sortLabelText: document.getElementById('sortLabelText'),
@@ -37,6 +40,7 @@ const els = {
   download: document.getElementById('download'),
   lang: document.getElementById('lang'),
   langLabelText: document.getElementById('langLabelText'),
+  theme: document.getElementById('theme'),
   preview: document.getElementById('preview'),
   groupByDomain: document.getElementById('groupByDomain'),
   groupByDomainLabel: document.getElementById('groupByDomainLabel'),
@@ -47,12 +51,14 @@ const els = {
 };
 
 const SETTINGS_KEY = 'uiSettings';
+const THEMES = ['auto', 'light', 'dark'];
 const DEFAULT_SETTINGS = {
   format: 'md',
   sort: 'accessOld',
   fields: DEFAULT_FIELD_KEYS.slice(),
-  groupByDomain: false,
-  showDomainCounts: false,
+  groupByDomain: true,
+  showDomainCounts: true,
+  theme: 'auto',
 };
 
 async function loadSettings() {
@@ -66,6 +72,7 @@ async function loadSettings() {
       : DEFAULT_SETTINGS.fields.slice(),
     groupByDomain: !!s.groupByDomain,
     showDomainCounts: !!s.showDomainCounts,
+    theme: THEMES.includes(s.theme) ? s.theme : DEFAULT_SETTINGS.theme,
   };
 }
 
@@ -76,8 +83,44 @@ async function saveSettings() {
     fields: getSelectedFields(),
     groupByDomain: els.groupByDomain.checked,
     showDomainCounts: els.showDomainCounts.checked,
+    theme: els.theme.dataset.mode || DEFAULT_SETTINGS.theme,
   };
   await browser.storage.local.set({ [SETTINGS_KEY]: settings });
+}
+
+// 'auto' means no attribute: the prefers-color-scheme media query decides.
+function applyTheme(theme) {
+  if (theme === 'auto') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+}
+
+function resolvedTheme(mode) {
+  if (mode !== 'auto') return mode;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark' : 'light';
+}
+
+// Switch the theme without animating every element: color transitions are
+// meant for hover/checked states, not for a whole-popup repaint.
+function switchTheme(next) {
+  const before = resolvedTheme(els.theme.dataset.mode || 'auto');
+  els.theme.dataset.mode = next;
+  const changed = resolvedTheme(next) !== before;
+  if (changed) document.documentElement.classList.add('no-transitions');
+  applyTheme(next);
+  if (changed) {
+    requestAnimationFrame(() => requestAnimationFrame(() =>
+      document.documentElement.classList.remove('no-transitions')));
+  }
+  updateThemeLabel();
+  saveSettings();
+}
+
+function updateThemeLabel() {
+  const mode = els.theme.dataset.mode || 'auto';
+  const text = tr('theme_label') + ': ' + tr('theme_' + mode);
+  els.theme.title = text;
+  els.theme.setAttribute('aria-label', text);
 }
 
 let tr = (k) => k;
@@ -91,6 +134,7 @@ let currentSettings = { ...DEFAULT_SETTINGS };
 // then revert to the original label after `ms` milliseconds.
 function flashButton(btn, text, revertText, ms = 1500) {
   btn.textContent = text;
+  els.status.textContent = text;
   clearTimeout(btn._flashTimer);
   btn._flashTimer = setTimeout(() => { btn.textContent = revertText; }, ms);
 }
@@ -140,12 +184,12 @@ function renderMarkdownToPreview(md) {
       h2.textContent = line.slice(3);
       els.preview.appendChild(h2);
     } else if (line.startsWith('- [')) {
-      const m = line.match(/^- \[([^\]]*)\]\(([^)]*)\)/);
+      const m = parseMdLinkLine(line);
       if (m) {
         newBlock();
         const a = document.createElement('a');
-        a.href = m[2];
-        a.textContent = m[1] || m[2];
+        a.href = m.url;
+        a.textContent = m.title || m.url;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
         currentBlock.appendChild(a);
@@ -275,6 +319,11 @@ function renderPreview() {
 // Uses requestAnimationFrame so layout is settled after replaceChildren().
 function syncPreviewHeight() {
   requestAnimationFrame(() => {
+    // Narrow layout stacks the columns; the controls no longer cap the preview.
+    if (window.matchMedia('(max-width: 640px)').matches) {
+      els.preview.style.maxHeight = '';
+      return;
+    }
     const last = document.querySelector('.controls-col > fieldset:last-of-type');
     if (!last) return;
     const top = els.preview.getBoundingClientRect().top;
@@ -313,6 +362,7 @@ async function downloadFile() {
 // (Re)build all visible strings and dynamic controls. Safe to call on init
 // and whenever the language changes.
 async function renderAll() {
+  els.skipLink.textContent = tr('skip_to_controls');
   els.count.textContent = tr('count_prefix') + rowCount;
   els.sortLabelText.textContent = tr('sort_label');
   els.fieldsLegend.textContent = tr('fields_label');
@@ -324,6 +374,7 @@ async function renderAll() {
   els.copy.textContent = tr('copy');
   els.download.textContent = tr('download');
   els.langLabelText.textContent = tr('lang_label');
+  updateThemeLabel();
   els.groupByDomainLabel.textContent = tr('groupByDomain');
   els.groupingLegend.textContent = tr('grouping_label');
   els.showDomainCountsLabel.textContent = tr('showDomainCounts');
@@ -382,6 +433,7 @@ async function onAnyChange() {
 
 async function applyLang(lang) {
   currentLang = lang;
+  document.documentElement.lang = lang;
   const M = await loadMessages(lang);
   tr = (k) => t(M, k);
   await renderAll();
@@ -395,28 +447,22 @@ async function init() {
   currentSettings = await loadSettings();
   currentFormat = currentSettings.format;
 
-  await applyLang(uiLang);
-
   const storedFs = await browser.storage.local.get('firstSeen');
   const firstSeen = storedFs.firstSeen || {};
   const tabs = await browser.tabs.query({});
   rows = tabs.map((t) => buildRowFromTab(t, firstSeen));
   rowCount = rows.length;
 
-  // Restore format radio
+  // Restore the controls before the first render: applyLang renders once.
   const formatRadio = document.querySelector(`input[name="format"][value="${currentFormat}"]`);
   if (formatRadio) formatRadio.checked = true;
-
-  // Restore groupByDomain
   els.groupByDomain.checked = currentSettings.groupByDomain;
   els.showDomainCounts.checked = currentSettings.showDomainCounts;
-
-  // Restore sort (renderAll will use currentSettings.sort)
   els.sort.value = currentSettings.sort;
+  els.theme.dataset.mode = currentSettings.theme;
+  applyTheme(currentSettings.theme);
 
-  updateDomainCountVisibility();
-  await renderAll();
-  renderPreview();
+  await applyLang(uiLang);
 }
 
 els.preview.addEventListener('click', async (e) => {
@@ -448,6 +494,10 @@ els.lang.addEventListener('change', async () => {
 });
 
 els.sort.addEventListener('change', onAnyChange);
+els.theme.addEventListener('click', () => {
+  const mode = els.theme.dataset.mode || 'auto';
+  switchTheme(THEMES[(THEMES.indexOf(mode) + 1) % THEMES.length]);
+});
 els.groupByDomain.addEventListener('change', onAnyChange);
 els.showDomainCounts.addEventListener('change', onAnyChange);
 

@@ -7,43 +7,66 @@
 
 const STORAGE_KEY = 'firstSeen';
 
-async function getMap() {
-  const { [STORAGE_KEY]: map = {} } = await browser.storage.local.get(STORAGE_KEY);
-  return map;
+// Every write goes through one chain: storage is read-modify-write, and two
+// tab events handled concurrently would otherwise lose an update.
+let writes = Promise.resolve();
+
+function getMap() {
+  return browser.storage.local
+    .get(STORAGE_KEY)
+    .then(({ [STORAGE_KEY]: map = {} }) => map);
 }
 
-// Set entry for a single tab if absent.
-async function ensureEntry(tabId) {
-  if (tabId == null) return;
-  const map = await getMap();
-  if (map[tabId] == null) {
-    map[tabId] = Date.now();
-    await browser.storage.local.set({ [STORAGE_KEY]: map });
-  }
+// Run `mutate` on the stored map; it returns true when the map changed.
+function updateMap(mutate) {
+  writes = writes
+    .then(getMap)
+    .then(async (map) => {
+      if (mutate(map)) await browser.storage.local.set({ [STORAGE_KEY]: map });
+    })
+    .catch((err) => console.error('firstSeen update failed', err));
+  return writes;
 }
 
-// Seed every currently open tab at install / startup.
+// Seed at install / startup: add open tabs, drop ids that no longer exist
+// (closed while the extension was not running).
 async function seedOpenTabs() {
   const tabs = await browser.tabs.query({});
-  const map = await getMap();
-  let changed = false;
-  for (const t of tabs) {
-    if (t.id != null && map[t.id] == null) {
-      map[t.id] = Date.now();
-      changed = true;
+  const open = new Set(tabs.map((t) => t.id).filter((id) => id != null));
+  return updateMap((map) => {
+    let changed = false;
+    for (const id of open) {
+      if (map[id] == null) {
+        map[id] = Date.now();
+        changed = true;
+      }
     }
-  }
-  if (changed) await browser.storage.local.set({ [STORAGE_KEY]: map });
+    for (const id of Object.keys(map)) {
+      if (!open.has(Number(id))) {
+        delete map[id];
+        changed = true;
+      }
+    }
+    return changed;
+  });
+}
+
+function ensureEntry(tabId) {
+  if (tabId == null) return Promise.resolve();
+  return updateMap((map) => {
+    if (map[tabId] != null) return false;
+    map[tabId] = Date.now();
+    return true;
+  });
 }
 
 browser.runtime.onInstalled.addListener(seedOpenTabs);
 browser.runtime.onStartup.addListener(seedOpenTabs);
 browser.tabs.onCreated.addListener((tab) => ensureEntry(tab.id));
-browser.tabs.onRemoved.addListener((tabId) => {
-  getMap().then((map) => {
-    if (map[tabId] != null) {
-      delete map[tabId];
-      browser.storage.local.set({ [STORAGE_KEY]: map });
-    }
-  });
-});
+browser.tabs.onRemoved.addListener((tabId) =>
+  updateMap((map) => {
+    if (map[tabId] == null) return false;
+    delete map[tabId];
+    return true;
+  })
+);

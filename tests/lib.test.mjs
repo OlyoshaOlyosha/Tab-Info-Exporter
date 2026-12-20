@@ -14,6 +14,7 @@ import {
   groupByDomain,
   buildMarkdown,
   buildText,
+  parseMdLinkLine,
   sortRows,
 } from '../lib.js';
 
@@ -491,4 +492,29 @@ test('buildText shows domain counts when showCounts is true', () => {
 // --- domainOf additions ---
 test('domainOf strips www. from subdomain', () => {
   assert.equal(domainOf('https://www.www.example.com/page'), 'www.example.com');
+});
+
+// --- parseMdLinkLine ---
+test('parseMdLinkLine keeps a Wikipedia URL with parentheses whole', () => {
+  const url = 'https://en.wikipedia.org/wiki/Foo_(bar)';
+  assert.deepEqual(parseMdLinkLine(`- [Foo](${url})`), { title: 'Foo', url });
+});
+
+test('parseMdLinkLine keeps a title with brackets', () => {
+  assert.deepEqual(parseMdLinkLine('- [a [b] c](https://x.y)'), {
+    title: 'a [b] c',
+    url: 'https://x.y',
+  });
+});
+
+test('parseMdLinkLine returns null for non-link or unterminated lines', () => {
+  assert.equal(parseMdLinkLine('- plain'), null);
+  assert.equal(parseMdLinkLine('  title: x'), null);
+  assert.equal(parseMdLinkLine('- [a](https://x.y'), null);
+});
+
+test('buildMarkdown link line round-trips through parseMdLinkLine', () => {
+  const url = 'https://en.wikipedia.org/wiki/Foo_(bar)';
+  const md = buildMarkdown([{ title: 'Foo', url }], ['title', 'url'], false, false);
+  assert.deepEqual(parseMdLinkLine(md), { title: 'Foo', url });
 });

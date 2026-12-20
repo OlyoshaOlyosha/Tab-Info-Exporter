@@ -1,83 +1,54 @@
-# Tab Info Exporter v1.1.0 — Release Notes
+# Tab Info Exporter 1.2.0 — release notes (draft)
 
-Tab Info Exporter lists all open tabs and exports their metadata
-(title, URL, dates, flags) to CSV, JSON, Markdown, or Text via
-clipboard or file download. Read-only by design — it never modifies,
-moves, or closes tabs.
+Released versions live in `CHANGELOG.md`. This is the draft for 1.2.0: move
+it into `CHANGELOG.md` (already prepared there) when the version is tagged.
+
+## AMO "release notes" field (short, user-facing)
+
+- New theme button in the header: Auto, Light or Dark. Auto follows your system theme, and your choice is remembered.
+- Accessibility improvements: proper labels for the format and field groups, copy/download results are announced to screen readers, a skip link jumps to the controls, and the popup respects the "reduce motion" setting.
+- Narrow windows now stack the popup into one column instead of clipping it.
+- Fixed: the popup could open as a thin sliver showing only a scrollbar.
+- Fixed: Markdown preview links containing ")" in the URL were cut short.
+- Fixed: tab tracking could keep stale entries after a browser restart or lose updates when several tabs changed at once.
+
+Permissions are unchanged (tabs, storage, downloads, clipboardWrite); no host permissions, no network access.
 
 ## What's New
 
-### Categorized tab view with live preview
-Tabs are now grouped by domain in a categorized view. A live preview
-panel is always visible on the left; controls (language, sort, field
-checkboxes, grouping) are on the right. The preview updates instantly
-as you change any setting.
-
-### Persistent settings
-Format, sort mode, field selection, and domain grouping are now saved
-to `storage.local`. Your preferences survive popup closes.
-
-### Markdown is now the default export format
-The popup defaults to Markdown output. Format selection uses a
-segmented control with SVG icons. JSON keys are highlighted in the
-preview.
-
-### Rich Markdown preview
-The Markdown preview renders with proper headings (`<h2>` domain
-sections), bullet lists, and clickable links. Domain headers can show
-tab counts.
-
-### Domain counts in grouped headers
-A `showDomainCounts` setting (available for TXT/Markdown with
-grouping enabled) renders the number of tabs next to each domain
-header (e.g. `## example.com (3)`).
-
-### Clean favicon URLs
-Favicons are now shown as clean URLs (`https://…/favicon.ico`) in
-TXT/Markdown/CSV/JSON output instead of raw base64 data URIs. The
-popup preview renders favicons as small images.
-
-### CSV preview with styling
-CSV preview shows the header row and quotes with proper styling.
-Format icons (SVG) are added for formats and the Copy/Download buttons.
-
-### Reorganized sort order and field labels
-Sort options are reordered (Title, URL, then dates). Field labels are
-relabeled, and a grouping legend was added. Preview height syncs to
-the controls column.
-
-### Spanish language support
-Added Spanish (`es`) localization, language labels now show the
-language name (e.g. "Español (es)"), and localization documentation
-was added for contributors.
+- Theme button in the header: click to cycle Auto → Light → Dark. Auto
+  follows your system theme; the choice is remembered.
+- Better accessibility: a status region announces copy/download results,
+  the format and field groups are properly labeled, a skip link jumps to
+  the controls, and screen readers get the right page language.
+- The popup now respects "reduce motion" system settings.
+- Narrow windows stack the popup into one column instead of clipping.
 
 ## Fixes
 
-- Fixed popup scrollbars; the popup no longer scrolls — only the
-  preview panel scrolls internally.
-- Fixed format tab order to `TXT → Markdown → CSV → JSON`.
-- Removed the redundant Title+Link / Link view toggle (field
-  checkboxes already control title and URL presence).
-- Fixed export so all checked fields render correctly in every format
-  (TXT/Markdown/CSV/JSON).
-- Grouped CSV/JSON exports are now sorted by domain (without adding
-  a domain column); grouped TXT/Markdown use domain headers.
-- Updated the `groupByDomain` test to match the insertion-order
-  behavior.
+- The toolbar popup could open as a tiny sliver showing only a scrollbar.
+  It now always opens at its full 700×600 size.
+- Markdown preview links with `)` in the URL are no longer cut short.
+- Background tab tracking no longer keeps ids of tabs closed while the
+  browser was off, and simultaneous updates cannot overwrite each other.
 
 ## Permissions
 
-Unchanged: `tabs`, `storage`, `downloads`, `clipboardWrite`.
+Unchanged: `tabs`, `storage`, `downloads`, `clipboardWrite`. No host
+permissions, no network access.
 
 ## Verification
 
-- `npx web-ext lint` → 0 errors, 0 warnings, 0 notices.
-- `node --test` → 37 tests, 37 pass, 0 fail.
+- `node --test`: 75 tests, all passing (lib.js and background.js).
+- `npx web-ext lint`: 0 errors, 0 warnings, 0 notices.
+- Real-browser smoke run in Waterfox: 12/12 checks (install, popup render,
+  copy, download, storage, preview link navigation).
+- Contrast measured in both themes: WCAG AA for all text.
 
 ## Known Limitations
 
-- Firefox does not expose a real tab-creation timestamp. The
-  "Date opened" field is the first-seen time (tracked by the
-  background script), which is the same approach used by comparable
-  extensions.
-- Session-restored tabs get the restore moment as their opened date.
+- Firefox exposes no tab creation timestamp: "Date opened" is the first
+  time the extension saw the tab; session-restored tabs get the restore
+  moment.
+- In very narrow windows the popup content keeps its 700px width and the
+  page scrolls horizontally; the popup itself always opens at 700px.

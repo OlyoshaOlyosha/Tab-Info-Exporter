@@ -153,8 +153,9 @@ export function domainOf(url) {
   }
 }
 
-// Return a Map<string, Row[]> with domains sorted alphabetically.
-// Insertion order within each domain is preserved (row order).
+// Return a Map<string, Row[]> in order of each domain's first appearance in
+// the input rows (already sorted by the caller). Row order within a domain is
+// preserved.
 export function groupByDomain(rows) {
   const map = new Map();
   for (const row of rows) {
@@ -163,6 +164,18 @@ export function groupByDomain(rows) {
     map.get(dom).push(row);
   }
   return map;
+}
+
+// Parse a rendered Markdown list line "- [title](url)" into {title, url},
+// or null when the line is not a link. The boundary is the LAST "](" and the
+// line must end with ")": a URL may itself contain ")" (Wikipedia) and a
+// title may contain "]". Ceiling: a title containing "](" is ambiguous in
+// the format itself and is not guessed. Used by the popup preview.
+export function parseMdLinkLine(line) {
+  if (!line.startsWith('- [')) return null;
+  const close = line.lastIndexOf('](');
+  if (close < 3 || !line.endsWith(')') || close + 2 > line.length - 1) return null;
+  return { title: line.slice(3, close), url: line.slice(close + 2, -1) };
 }
 
 // Build a Markdown string. When groupByDomain is true, render grouped

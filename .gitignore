@@ -1,7 +1,8 @@
 node_modules/
-web-ext-artifacts/
+releases/
 .web-extension-id/
 *.zip
+__pycache__/
 
 # AI config
 .agents/
@@ -10,3 +11,4 @@ opencode.json
 .serena
 AGENTS.md
 .memory/
+scripts/dev/

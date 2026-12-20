@@ -37,6 +37,10 @@
   "showDomainCounts": { "message": "Число вкладок в заголовках" },
 
   "lang_label": { "message": "Язык" },
+  "theme_label": { "message": "Тема" },
+  "theme_auto": { "message": "Авто" },
+  "theme_light": { "message": "Светлая" },
+  "theme_dark": { "message": "Тёмная" },
   "lang_en": { "message": "English" },
   "lang_es": { "message": "Español" },
   "lang_ru": { "message": "Русский" },
@@ -48,6 +52,8 @@
   "status_copy_failed": { "message": "❌ Не удалось скопировать" },
   "status_saved": { "message": "Файл сохранён ✓" },
   "status_save_failed": { "message": "❌ Ошибка сохранения" },
+
+  "skip_to_controls": { "message": "Перейти к настройкам" },
 
   "preview_empty_fields": { "message": "(выберите хотя бы одно поле)" },
   "preview_empty_tabs": { "message": "(нет вкладок)" }
